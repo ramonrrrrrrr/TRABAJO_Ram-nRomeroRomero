@@ -1,0 +1,141 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+class DesarrolladorJunior {
+  -tutorAsignado: DesarrolladorSenior
+  -proyectoAsignado: ProyectoSoftware
+  --
+  +DesarrolladorJunior(id: String, nombre: String, tarifa: double, disponible: boolean, tutor: DesarrolladorSenior)
+  +getTutorAsignado(): DesarrolladorSenior
+  +setTutorAsignado(tutorAsignado: DesarrolladorSenior): void
+  +getProyectoAsignado(): ProyectoSoftware
+  ~vincularProyecto(proyecto: ProyectoSoftware): void
+  +puedeAsignarseAProyecto(proyectosActuales: int): boolean
+  +mostrarFicha(): void
+}
+
+class DesarrolladorSenior {
+  -plusEspecialidad: double
+  -listaProyectos: List<ProyectoSoftware> = new ArrayList<>()
+  --
+  +DesarrolladorSenior(id: String, nombre: String, tarifa: double, disponible: boolean, plusEspecialidad: double)
+  +getPlusEspecialidad(): double
+  +setPlusEspecialidad(plus: double): void
+  +getListaProyectos(): List<ProyectoSoftware>
+  ~registrarProyecto(p: ProyectoSoftware): void
+  ~retirarProyecto(p: ProyectoSoftware): void
+  +calcularCosteJornada(horas: int): double
+  +puedeAsignarseAProyecto(proyectosActuales: int): boolean
+  +mostrarFicha(): void
+}
+
+abstract class Empleado {
+  #idEmpleado: String
+  #nombre: String
+  #tarifaHora: double
+  #disponible: boolean
+  --
+  #Empleado(idEmpleado: String, nombre: String, tarifaHora: double, disponible: boolean)
+  +getIdEmpleado(): String
+  +setIdEmpleado(idEmpleado: String): void
+  +getNombre(): String
+  +setNombre(nombre: String): void
+  +getTarifaHora(): double
+  +setTarifaHora(tarifaHora: double): void
+  +isDisponible(): boolean
+  +setDisponible(disponible: boolean): void
+  +calcularCosteJornada(horas: int): double
+  +mostrarFicha(): void
+  +puedeAsignarseAProyecto(proyectosActuales: int): boolean
+  #{static} textoObligatorio(valor: String, campo: String): String
+  #{static} validarHoras(horas: int): void
+  +equals(o: Object): boolean
+  +hashCode(): int
+}
+
+class ProjectManager {
+  -plusGestion: double
+  -listaProyectosLiderados: List<ProyectoSoftware> = new ArrayList<>()
+  --
+  +ProjectManager(id: String, nombre: String, tarifa: double, disponible: boolean, plusGestion: double)
+  +getPlusGestion(): double
+  +setPlusGestion(plus: double): void
+  +getListaProyectosLiderados(): List<ProyectoSoftware>
+  ~registrarProyecto(p: ProyectoSoftware): void
+  ~retirarProyecto(p: ProyectoSoftware): void
+  +aprobarPresupuesto(): boolean
+  +aprobarPresupuesto(proyecto: ProyectoSoftware): boolean
+  +evaluarRiesgoProyecto(): String
+  +evaluarRiesgoProyecto(proyecto: ProyectoSoftware): String
+  +puedeAsignarseAProyecto(proyectosActuales: int): boolean
+  +mostrarFicha(): void
+}
+
+class ProyectoSoftware {
+  -nombreProyecto: String
+  -cliente: String
+  -presupuestoMaximo: double
+  -managerResponsable: ProjectManager
+  -equipoTrabajo: List<Empleado> = new ArrayList<>()
+  -listaTareas: List<Tarea> = new ArrayList<>()
+  --
+  +ProyectoSoftware(nombreProyecto: String, cliente: String, presupuestoMaximo: double, managerResponsable: ProjectManager)
+  +getNombreProyecto(): String
+  +getCliente(): String
+  +setCliente(c: String): void
+  +getPresupuestoMaximo(): double
+  +setPresupuestoMaximo(p: double): void
+  +getManagerResponsable(): ProjectManager
+  +getEquipoTrabajo(): List<Empleado>
+  +getListaTareas(): List<Tarea>
+  +agregarEmpleado(emp: Empleado): boolean
+  +quitarEmpleado(emp: Empleado): boolean
+  +agregarTarea(tarea: Tarea): boolean
+  +calcularCosteTotal(): double
+  +calcularProgreso(): double
+  +getEstadoProyecto(): String
+  +obtenerAdvertencias(): List<String>
+  +generarInforme(): String
+}
+
+class Tarea {
+  -codigo: String
+  -descripcion: String
+  -horasEstimadas: int
+  -horasReales: int
+  -estado: EstadoTarea
+  -empleadoAsignado: Empleado
+  -proyectoPropietario: ProyectoSoftware
+  --
+  +Tarea(codigo: String, descripcion: String, horasEstimadas: int)
+  +getCodigo(): String
+  +getDescripcion(): String
+  +setDescripcion(d: String): void
+  +getHorasEstimadas(): int
+  +setHorasEstimadas(h: int): void
+  +getHorasReales(): int
+  +getEstado(): EstadoTarea
+  +getEmpleadoAsignado(): Empleado
+  +getProyectoPropietario(): ProyectoSoftware
+  ~asociarProyecto(proyecto: ProyectoSoftware): void
+  +imputarHoras(horas: int): void
+  +asignarEmpleado(emp: Empleado): void
+  +quitarEmpleado(): void
+  +finalizar(): void
+  +calcularCosteTarea(): double
+}
+
+DesarrolladorJunior --|> Empleado
+DesarrolladorJunior *-- DesarrolladorSenior
+DesarrolladorJunior *-- ProyectoSoftware
+DesarrolladorSenior --|> Empleado
+DesarrolladorSenior o-- ProyectoSoftware
+ProjectManager --|> Empleado
+ProjectManager o-- ProyectoSoftware
+ProyectoSoftware *-- ProjectManager
+ProyectoSoftware o-- Empleado
+ProyectoSoftware o-- Tarea
+Tarea *-- Empleado
+Tarea *-- ProyectoSoftware
+@enduml
